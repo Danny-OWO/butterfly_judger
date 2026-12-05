@@ -80,11 +80,12 @@ test("numeric tolerance remains supported", async () => {
   assert.equal((await h.run("numeric-tolerance")).length, 3);
 });
 
-test("numeric tolerance accepts Clock face - 2 floating-point residue", () => {
+test("single-precision tolerance accepts Clock face - 2 float residue", () => {
   const h = harness([]);
-  assert.equal(h.context.outputMatches("0.0599967", "0.06", "numeric-tolerance"), true);
-  assert.equal(h.context.outputMatches("0.0599967", "0.06"), false);
-  assert.equal(h.context.outputMatches("256.1424", "256.142", "numeric-tolerance"), true);
+  assert.equal(h.context.outputMatches("0.059967", "0.06", "single-precision-tolerance"), true);
+  assert.equal(h.context.outputMatches("0.059967", "0.06", "numeric-tolerance"), false);
+  assert.equal(h.context.outputMatches("0.059967", "0.06"), false);
+  assert.equal(h.context.outputMatches("256.1424", "256.142", "single-precision-tolerance"), true);
 });
 
 for (const [id, expected] of [[6, "CE"], [5, "TLE"], [11, "RE"]]) {

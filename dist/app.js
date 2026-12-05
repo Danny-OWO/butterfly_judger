@@ -227,7 +227,7 @@ function normalize(value) {
 function outputMatches(actual, expected, comparison = "exact") {
   const normalizedActual = normalize(actual);
   const normalizedExpected = normalize(expected);
-  if (comparison !== "numeric" && comparison !== "numeric-tolerance") {
+  if (!["numeric", "numeric-tolerance", "single-precision-tolerance"].includes(comparison)) {
     return normalizedActual === normalizedExpected;
   }
   const numericActual = normalizedActual.trim();
@@ -239,7 +239,9 @@ function outputMatches(actual, expected, comparison = "exact") {
   if (!Number.isFinite(actualNumber) || !Number.isFinite(expectedNumber)) return false;
   if (comparison === "numeric") return actualNumber === expectedNumber;
 
-  const tolerance = 1e-5 * Math.max(1, Math.abs(expectedNumber));
+  const tolerance = comparison === "single-precision-tolerance"
+    ? Math.max(1e-4, 1e-5 * Math.abs(expectedNumber))
+    : 1e-5 * Math.max(1, Math.abs(expectedNumber));
   return Math.abs(actualNumber - expectedNumber) <= tolerance;
 }
 

@@ -249,7 +249,7 @@ class FrontendContentTests(unittest.TestCase):
         )
         clock_face_2 = next(problem for problem in catalog if problem["id"] == "U02-10")
 
-        self.assertEqual(clock_face_2["comparison"], "numeric-tolerance")
+        self.assertEqual(clock_face_2["comparison"], "single-precision-tolerance")
 
     def test_supabase_schema_enforces_per_student_access(self) -> None:
         schema = (ROOT / "supabase" / "schema.sql").read_text(encoding="utf-8")
