@@ -77,7 +77,7 @@ if (clockFace2?.comparison !== "single-precision-tolerance") {
 if (!app.includes("outputMatches(result.stdout, expected, comparison)")) {
   throw new Error("C++ judge must honor per-problem output comparison modes");
 }
-if (!html.includes('problems.js?v=20261205-2') || !html.includes('app.js?v=20261205-2')) {
+if (!html.includes('problems.js?v=20261205-3') || !html.includes('app.js?v=20261205-3')) {
   throw new Error("C++ judge assets must use the current cache-busting version");
 }
 
