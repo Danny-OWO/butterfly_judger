@@ -33,6 +33,9 @@ UNITS = [
 
 PROBLEM_OVERRIDES = {
     "U01-04": {"comparison": "numeric"},
+    # Clock-hand arithmetic commonly leaves harmless binary floating-point
+    # residue (for example 0.0599967 instead of 0.06).
+    "U02-10": {"comparison": "numeric-tolerance"},
     # The exercise teaches accumulation and averaging, not output formatting.
     # Accept the roughly six significant digits produced by C++'s default cout.
     "U06-07": {"comparison": "numeric-tolerance"},

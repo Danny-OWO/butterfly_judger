@@ -237,6 +237,15 @@ class FrontendContentTests(unittest.TestCase):
         self.assertEqual(sequence_average["comparison"], "numeric-tolerance")
         self.assertIn("1e-5 * Math.max(1, Math.abs(expectedNumber))", javascript)
 
+    def test_clock_face_2_accepts_float_roundoff(self) -> None:
+        catalog_source = (ROOT / "dist" / "problems.js").read_text(encoding="utf-8")
+        catalog = json.loads(
+            catalog_source.split("window.COURSE_PROBLEMS = ", 1)[1].rsplit(";", 1)[0]
+        )
+        clock_face_2 = next(problem for problem in catalog if problem["id"] == "U02-10")
+
+        self.assertEqual(clock_face_2["comparison"], "numeric-tolerance")
+
     def test_supabase_schema_enforces_per_student_access(self) -> None:
         schema = (ROOT / "supabase" / "schema.sql").read_text(encoding="utf-8")
         config = (FRONTEND / "supabase-config.js").read_text(encoding="utf-8")
