@@ -173,9 +173,12 @@ class FrontendContentTests(unittest.TestCase):
             "async function submitCredentials", 1
         )[1].split("accountElements.loginForm", 1)[0]
         self.assertLess(
-            submit_credentials.index("credentialsFrom(event.currentTarget)"),
+            submit_credentials.index("const form = event.currentTarget"),
             submit_credentials.index("setFormsDisabled(true)"),
         )
+        self.assertIn("credentialsFrom(form)", submit_credentials)
+        self.assertIn("form.reset()", submit_credentials)
+        self.assertEqual(submit_credentials.count("event.currentTarget"), 1)
 
     def test_browser_judge_saves_authenticated_practice_history(self) -> None:
         javascript = (FRONTEND / "app.js").read_text(encoding="utf-8")

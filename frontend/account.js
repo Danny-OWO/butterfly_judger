@@ -84,11 +84,14 @@ function showSignedOut() {
 async function submitCredentials(event, action) {
   event.preventDefault();
   clearAccountMessage();
-  const credentials = credentialsFrom(event.currentTarget);
+  // The DOM's current target is only guaranteed while the event listener is
+  // running synchronously. Keep the form itself before the first await.
+  const form = event.currentTarget;
+  const credentials = credentialsFrom(form);
   setFormsDisabled(true);
   try {
     const student = await action(credentials.username, credentials.password);
-    event.currentTarget.reset();
+    form.reset();
     await showSignedIn(student);
     if (safeNextPage) window.location.assign(safeNextPage);
   } catch (error) {
