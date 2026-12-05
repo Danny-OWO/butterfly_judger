@@ -168,6 +168,8 @@ class FrontendContentTests(unittest.TestCase):
         self.assertIn("async function solvedProblemIds", api_javascript)
         self.assertIn('.eq("status", "AC")', api_javascript)
         self.assertIn("@supabase/supabase-js@2.117.2", account_html)
+        self.assertIn('api.js?v=20261205-1', account_html)
+        self.assertIn('account.js?v=20261205-1', account_html)
         self.assertEqual(account_html.count('pattern="[A-Za-z0-9_\\-]+"'), 2)
         submit_credentials = account_javascript.split(
             "async function submitCredentials", 1
