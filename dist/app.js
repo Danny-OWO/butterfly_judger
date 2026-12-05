@@ -1,5 +1,9 @@
-const JUDGE_URL = "https://ce.judge0.com";
+const JUDGE_SERVICES = [
+  { name: "Judge0 Extra CE", url: "https://extra-ce.judge0.com", languageId: 2 },
+  { name: "Judge0 CE", url: "https://ce.judge0.com", languageId: 54 },
+];
 const JUDGE_BATCH_SIZE = 20;
+const JUDGE_POLL_ATTEMPTS = 10;
 const SOLVED_CACHE_PREFIX = "butterfly-solved-problems";
 const $ = (selector) => document.querySelector(selector);
 
@@ -266,14 +270,14 @@ function judgeBatches(items) {
   return batches;
 }
 
-async function executeBatch(code, tests, comparison) {
+async function executeWithService(code, tests, comparison, service) {
   const source = encodeBase64(code);
   const createdBatches = await Promise.all(judgeBatches(tests).map(async (group) => {
-    const created = await responseJson(await fetch(`${JUDGE_URL}/submissions/batch?base64_encoded=true`, {
+    const created = await responseJson(await fetch(`${service.url}/submissions/batch?base64_encoded=true`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       signal: AbortSignal.timeout(10000),
-      body: JSON.stringify({ submissions: group.map((test) => ({ language_id: 54, source_code: source, stdin: encodeBase64(test.input), cpu_time_limit: 2, wall_time_limit: 5 })) }),
+      body: JSON.stringify({ submissions: group.map((test) => ({ language_id: service.languageId, source_code: source, stdin: encodeBase64(test.input), compiler_options: "-std=c++17", cpu_time_limit: 2, wall_time_limit: 5 })) }),
     }));
     if (!Array.isArray(created) || created.length !== group.length) {
       throw new Error("判題服務回傳的測資數量不正確");
@@ -288,12 +292,12 @@ async function executeBatch(code, tests, comparison) {
   const tokens = created.map((item) => item.token);
   if (new Set(tokens).size !== tokens.length) throw new Error("判題服務回傳重複的測資識別碼");
   const finished = new Map();
-  for (let attempt = 0; attempt < 30; attempt += 1) {
+  for (let attempt = 0; attempt < JUDGE_POLL_ATTEMPTS; attempt += 1) {
     await new Promise((resolve) => setTimeout(resolve, attempt < 2 ? 650 : 1000));
     const pending = tokens.filter((token) => !finished.has(token));
     const polled = await Promise.all(judgeBatches(pending).map(async (group) => {
       const query = new URLSearchParams({ tokens: group.join(","), base64_encoded: "true", fields: "token,stdout,stderr,compile_output,message,time,status" });
-      const batch = await responseJson(await fetch(`${JUDGE_URL}/submissions/batch?${query}`, { signal: AbortSignal.timeout(10000) }));
+      const batch = await responseJson(await fetch(`${service.url}/submissions/batch?${query}`, { signal: AbortSignal.timeout(10000) }));
       if (!Array.isArray(batch.submissions)) throw new Error("判題服務回傳的批次結果格式不正確");
       return batch.submissions;
     }));
@@ -313,7 +317,19 @@ async function executeBatch(code, tests, comparison) {
     }
     if (ordered.length === tests.length) return ordered;
   }
-  throw new Error("判題逾時");
+  throw new Error(`${service.name} 排隊過久`);
+}
+
+async function executeBatch(code, tests, comparison) {
+  const failures = [];
+  for (const service of JUDGE_SERVICES) {
+    try {
+      return await executeWithService(code, tests, comparison, service);
+    } catch (error) {
+      failures.push(`${service.name}：${error.message}`);
+    }
+  }
+  throw new Error(`遠端判題服務目前忙碌，請稍後再試（${failures.join("；")}）`);
 }
 
 function verdict(result, expected, comparison) {

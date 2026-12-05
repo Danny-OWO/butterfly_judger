@@ -29,7 +29,13 @@ function harness(responses) {
     },
   });
   vm.runInContext(source, context);
-  return { calls, run: (comparison, cases = tests) => context.executeBatch("// 中文\nint main() {}", cases, comparison), context };
+  const service = { name: "Test Judge", url: "https://judge.test", languageId: 2 };
+  return {
+    calls,
+    run: (comparison, cases = tests) => context.executeWithService("// 中文\nint main() {}", cases, comparison, service),
+    runWithFallback: (comparison, cases = tests) => context.executeBatch("// 中文\nint main() {}", cases, comparison),
+    context,
+  };
 }
 
 const created = () => ({ body: [{ token: "a" }, { token: "b" }, { token: "c" }] });
@@ -47,6 +53,8 @@ test("one POST submits all tests; out-of-order results retain input order and on
   const payload = JSON.parse(h.calls[0].options.body);
   assert.equal(h.calls[0].url.pathname, "/submissions/batch");
   assert.equal(payload.submissions.length, 3);
+  assert.equal(payload.submissions[0].language_id, 2);
+  assert.equal(payload.submissions[0].compiler_options, "-std=c++17");
   assert.equal(Buffer.from(payload.submissions[0].stdin, "base64").toString(), "中文 1");
   assert.equal(Buffer.from(payload.submissions[0].source_code, "base64").toString(), "// 中文\nint main() {}");
   assert.equal(h.calls[1].url.searchParams.get("tokens"), "a,b,c");
@@ -95,9 +103,9 @@ test("HTTP errors surface without resubmitting", async () => {
 });
 
 test("incomplete results time out and never produce AC", async () => {
-  const h = harness([created(), ...Array.from({ length: 30 }, () => batch(result("a", "", 2)))]);
-  await assert.rejects(h.run(), /判題逾時/);
-  assert.equal(h.calls.length, 31);
+  const h = harness([created(), ...Array.from({ length: 10 }, () => batch(result("a", "", 2)))]);
+  await assert.rejects(h.run(), /排隊過久/);
+  assert.equal(h.calls.length, 11);
 });
 
 test("malformed batch responses fail clearly", async () => {
@@ -117,4 +125,19 @@ test("34 tests are split at the service's 20-item limit for both POST and GET", 
   assert.deepEqual(Array.from(results, (item) => item.token), tokens);
   assert.deepEqual(h.calls.slice(0, 2).map((call) => JSON.parse(call.options.body).submissions.length), [20, 14]);
   assert.deepEqual(h.calls.slice(2).map((call) => call.url.searchParams.get("tokens").split(",").length), [20, 14]);
+});
+
+test("falls back to the second Judge0 service when the primary is unavailable", async () => {
+  const h = harness([
+    { ok: false, status: 503, body: { error: "primary unavailable" } },
+    created(),
+    batch(result("a", "2"), result("b", "3"), result("c", "4")),
+  ]);
+  const results = await h.runWithFallback();
+  assert.equal(results.length, 3);
+  assert.equal(h.calls[0].url.origin, "https://extra-ce.judge0.com");
+  assert.equal(h.calls[1].url.origin, "https://ce.judge0.com");
+  const fallbackPayload = JSON.parse(h.calls[1].options.body);
+  assert.equal(fallbackPayload.submissions[0].language_id, 54);
+  assert.equal(fallbackPayload.submissions[0].compiler_options, "-std=c++17");
 });

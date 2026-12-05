@@ -204,7 +204,7 @@ class FrontendContentTests(unittest.TestCase):
         self.assertIn("@supabase/supabase-js@2.117.2", html)
         self.assertIn("ButterflyAccount.saveSubmission", javascript)
         self.assertIn("snakify-${problemId}", javascript)
-        self.assertIn("await saveCloudHistory(currentProblem, code, summary)", javascript)
+        self.assertIn("await saveCloudHistory(problem, code, summary)", javascript)
         self.assertIn(
             "cp frontend/api.js frontend/supabase-config.js _site/snakify-cpp/",
             workflow,
