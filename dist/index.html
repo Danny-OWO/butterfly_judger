@@ -9,15 +9,15 @@
     <title>Butterfly Judger</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/lib/codemirror.min.css">
-    <link rel="stylesheet" href="style.css?v=20261016-1">
+    <link rel="stylesheet" href="style.css?v=20261211-1">
     <link rel="stylesheet" href="library-link.css">
     <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/lib/codemirror.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/mode/clike/clike.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2" defer></script>
     <script src="supabase-config.js" defer></script>
     <script src="api.js?v=20261003-2" defer></script>
-    <script src="problems.js?v=20261205-3" defer></script>
-    <script src="app.js?v=20261205-3" defer></script>
+    <script src="problems.js?v=20261211-1" defer></script>
+    <script src="app.js?v=20261211-1" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -60,7 +60,14 @@
             <p id="problem-id" class="eyebrow"></p>
             <h2 id="problem-title"></h2>
             <a id="source-link" class="source-link" href="#" target="_blank" rel="noopener noreferrer">閱讀 Snakify 原題</a>
-            <p class="lead">題目敘述與輸入輸出格式請見原題。</p>
+            <p class="source-note">原題以 Python 撰寫；請在此使用 C++17 完成相同的輸入與輸出要求。</p>
+
+            <section class="bilingual-statement" aria-labelledby="statement-zh-title">
+              <h3 id="statement-zh-title">中文題意</h3>
+              <p id="problem-statement-zh" class="statement-copy"></p>
+              <h3>English Statement</h3>
+              <p id="problem-statement-en" class="statement-copy" lang="en"></p>
+            </section>
 
             <div class="sample-grid">
               <div><h3>範例輸入</h3><pre id="sample-input"></pre></div>

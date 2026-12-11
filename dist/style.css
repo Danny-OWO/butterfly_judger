@@ -80,6 +80,10 @@ p { color: var(--muted); line-height: 1.7; }
 
 .eyebrow { margin-bottom: 0.6rem; color: var(--violet); font-size: 0.74rem; font-weight: 850; letter-spacing: 0.16em; }
 .lead { font-size: 1.1rem; }
+.source-note { margin: 1rem 0 0; font-size: 0.86rem; }
+.bilingual-statement { margin-top: 1.5rem; padding-top: 0.1rem; border-top: 1px solid var(--line); }
+.statement-copy { white-space: pre-line; overflow-wrap: anywhere; }
+.bilingual-statement h3 + .statement-copy { margin-bottom: 0; }
 .directory-heading { margin-bottom: 1.75rem; }
 .directory-heading .eyebrow { margin-bottom: 0.7rem; }
 .directory-heading h1 { margin-bottom: 0; }

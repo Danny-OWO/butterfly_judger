@@ -205,6 +205,8 @@ function openProblem(problemId, updateHistory = true) {
   $("#problem-id").textContent = problem.id;
   $("#problem-title").textContent = problem.title;
   $("#source-link").href = problem.sourceUrl;
+  $("#problem-statement-zh").textContent = problem.statementZh || problem.statement;
+  $("#problem-statement-en").textContent = problem.statementEn || "";
   $("#sample-input").textContent = problem.sampleInput || "（空白）";
   $("#sample-output").textContent = problem.sampleOutput || "（空白）";
   renderPublicTests(problem);

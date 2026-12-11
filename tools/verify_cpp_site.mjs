@@ -13,8 +13,8 @@ vm.runInContext(source, context);
 
 const { COURSE_UNITS: units, COURSE_PROBLEMS: problems } = context.window;
 const requiredProblemFields = [
-  "id", "unit", "title", "statement", "input", "output", "sampleInput",
-  "sampleOutput", "hint", "starter", "tests", "sourceUrl",
+  "id", "unit", "title", "statement", "statementZh", "statementEn", "input",
+  "output", "sampleInput", "sampleOutput", "hint", "starter", "tests", "sourceUrl",
 ];
 
 if (units.length !== 11) throw new Error(`Expected 11 units, found ${units.length}`);
@@ -40,7 +40,7 @@ for (const problem of problems) {
   if (problem.tests.length < 3) throw new Error(`${problem.id} needs at least 3 tests`);
 }
 
-for (const id of ["unit-list", "problem-list", "source-link", "code-editor", "submit-button", "result-panel", "account-link", "cloud-save-status"]) {
+for (const id of ["unit-list", "problem-list", "source-link", "problem-statement-zh", "problem-statement-en", "code-editor", "submit-button", "result-panel", "account-link", "cloud-save-status"]) {
   if (!html.includes(`id="${id}"`)) throw new Error(`Missing HTML target #${id}`);
 }
 if (!css.includes("@media (max-width: 820px)")) throw new Error("Missing mobile breakpoint");
@@ -77,7 +77,7 @@ if (clockFace2?.comparison !== "single-precision-tolerance") {
 if (!app.includes("outputMatches(result.stdout, expected, comparison)")) {
   throw new Error("C++ judge must honor per-problem output comparison modes");
 }
-if (!html.includes('problems.js?v=20261205-3') || !html.includes('app.js?v=20261205-3')) {
+if (!html.includes('problems.js?v=20261211-1') || !html.includes('app.js?v=20261211-1')) {
   throw new Error("C++ judge assets must use the current cache-busting version");
 }
 

@@ -1,8 +1,4 @@
-"""Build the C++ catalog from Snakify's public unit indexes and sample tests.
-
-The generated catalog keeps titles, source URLs, and public input/output cases.
-It intentionally does not mirror Snakify's copyrighted lesson prose.
-"""
+"""Build the bilingual C++ catalog from Snakify's public problem index."""
 
 from __future__ import annotations
 
@@ -17,6 +13,7 @@ from pathlib import Path
 
 ROOT = "https://snakify.org"
 OUTPUT = Path(__file__).resolve().parents[1] / "dist" / "problems.js"
+BILINGUAL_STATEMENTS = Path(__file__).with_name("snakify_bilingual_statements.json")
 UNITS = [
     ("print_input_numbers", "Input, print and numbers"),
     ("integer_float_numbers", "Integer and float numbers"),
@@ -80,6 +77,7 @@ def public_tests(page: str) -> list[dict[str, str]]:
 
 def main() -> None:
     problems: list[dict[str, object]] = []
+    bilingual_statements = json.loads(BILINGUAL_STATEMENTS.read_text(encoding="utf-8"))
     units = [{"id": index, "title": title} for index, (_, title) in enumerate(UNITS, 1)]
     for unit, (slug, _) in enumerate(UNITS, 1):
         entries = lesson_problems(slug)
@@ -89,13 +87,18 @@ def main() -> None:
             if not tests:
                 raise RuntimeError(f"No public tests found for {source_url}")
             problem_id = f"U{unit:02d}-{number:02d}"
+            bilingual = bilingual_statements.get(problem_id)
+            if not bilingual or not bilingual.get("en") or not bilingual.get("zh"):
+                raise RuntimeError(f"Missing bilingual statement for {problem_id}")
             problem = {
                     "id": problem_id,
                     "unit": unit,
                     "title": title,
                     "difficulty": f"Exercise {number}",
                     "summary": "Snakify original exercise, adapted for C++17 judging.",
-                    "statement": f"完成 Snakify 原題「{title}」，並以標準輸入、標準輸出作答。請使用下方連結閱讀完整原題。",
+                    "statement": bilingual["zh"],
+                    "statementZh": bilingual["zh"],
+                    "statementEn": bilingual["en"],
                     "input": "輸入格式以 Snakify 原題為準。",
                     "output": "輸出格式以 Snakify 原題為準；空白與換行需符合題目要求。",
                     "sampleInput": tests[0]["input"].rstrip("\n"),
@@ -107,6 +110,13 @@ def main() -> None:
             problem.update(PROBLEM_OVERRIDES.get(problem_id, {}))
             problems.append(problem)
             time.sleep(0.03)
+
+    catalog_ids = {problem["id"] for problem in problems}
+    statement_ids = set(bilingual_statements)
+    if catalog_ids != statement_ids:
+        missing = sorted(catalog_ids - statement_ids)
+        extra = sorted(statement_ids - catalog_ids)
+        raise RuntimeError(f"Bilingual statement IDs differ: missing={missing}, extra={extra}")
 
     starter = """#include <bits/stdc++.h>
 using namespace std;

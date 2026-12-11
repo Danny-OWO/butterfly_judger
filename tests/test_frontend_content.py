@@ -229,6 +229,23 @@ class FrontendContentTests(unittest.TestCase):
         )
         self.assertIn("Number(numericActual)", javascript)
 
+    def test_snakify_problems_include_bilingual_statements(self) -> None:
+        catalog_source = (ROOT / "dist" / "problems.js").read_text(encoding="utf-8")
+        catalog = json.loads(
+            catalog_source.split("window.COURSE_PROBLEMS = ", 1)[1].rsplit(";", 1)[0]
+        )
+        html = (ROOT / "dist" / "index.html").read_text(encoding="utf-8")
+        javascript = (ROOT / "dist" / "app.js").read_text(encoding="utf-8")
+
+        self.assertEqual(len(catalog), 112)
+        for problem in catalog:
+            self.assertTrue(problem["statementZh"].strip(), problem["id"])
+            self.assertTrue(problem["statementEn"].strip(), problem["id"])
+        self.assertIn('id="problem-statement-zh"', html)
+        self.assertIn('id="problem-statement-en"', html)
+        self.assertIn('$("#problem-statement-zh").textContent', javascript)
+        self.assertIn('$("#problem-statement-en").textContent', javascript)
+
     def test_sequence_average_accepts_normal_float_precision(self) -> None:
         catalog_source = (ROOT / "dist" / "problems.js").read_text(encoding="utf-8")
         catalog = json.loads(
