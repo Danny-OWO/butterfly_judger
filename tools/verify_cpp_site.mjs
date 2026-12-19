@@ -53,8 +53,8 @@ if (html.includes("progress-label") || html.includes("C++ Judger")) {
 if (!/<textarea[^>]+id="code-editor"[^>]*><\/textarea>/.test(html)) {
   throw new Error("C++ editor must start empty");
 }
-if (!portal.includes('href="./tqc/"') || !portal.includes('href="./snakify-cpp/"')) {
-  throw new Error("Portal must link to both problem libraries");
+if (["tqc", "snakify-cpp", "bfp"].some((dir) => !portal.includes(`href="./${dir}/"`))) {
+  throw new Error("Portal must link to all three problem libraries");
 }
 if (!tqc.includes('href="../">題庫首頁</a>') || !html.includes("題庫首頁")) {
   throw new Error("Both problem libraries must link back to the portal");
@@ -77,8 +77,22 @@ if (clockFace2?.comparison !== "single-precision-tolerance") {
 if (!app.includes("outputMatches(result.stdout, expected, comparison)")) {
   throw new Error("C++ judge must honor per-problem output comparison modes");
 }
-if (!html.includes('problems.js?v=20261211-1') || !html.includes('app.js?v=20261211-1')) {
+if (!html.includes('problems.js?v=20261219-1') || !html.includes('app.js?v=20261219-1')) {
   throw new Error("C++ judge assets must use the current cache-busting version");
 }
 
 console.log(`Verified shared design, empty highlighted C++ editor, ${units.length} units, ${problems.length} problems, and ${problems.reduce((n, p) => n + p.tests.length, 0)} tests.`);
+
+const bfp = { window: {} };
+vm.runInNewContext(fs.readFileSync("bfp/problems.js", "utf8"), bfp);
+const pointers = bfp.window.COURSE_PROBLEMS.filter((p) => p.unit === 1);
+for (let i = 1; i <= 5; i++) {
+  const id = "BFP" + String(i).padStart(3, "0");
+  const problem = pointers.find((p) => p.id === id);
+  if (!problem?.statementZh || !problem.statementEn || !problem.template.includes("TODO")
+      || problem.tests.length < 5 || problem.tests[0].input !== problem.sampleInput
+      || problem.tests[0].output !== problem.sampleOutput) {
+    throw new Error(`Incomplete pointer exercise: ${id}`);
+  }
+}
+console.log(`Verified ${pointers.length} Butterfly Flying Practice pointer exercises.`);

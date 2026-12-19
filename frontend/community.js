@@ -34,6 +34,7 @@ function clearCommunityMessage() {
 
 function problemHref(problemRef) {
   if (!problemRef) return null;
+  if (/^BFP[0-9]+$/i.test(problemRef)) return `../bfp/?problem=${problemRef.toUpperCase()}`;
   return problemRef.startsWith("U")
     ? `../snakify-cpp/?problem=${encodeURIComponent(problemRef)}`
     : `./?problem=${encodeURIComponent(problemRef)}`;

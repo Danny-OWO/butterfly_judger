@@ -7,6 +7,7 @@ on:
       - "portal/**"
       - "frontend/**"
       - "dist/**"
+      - "bfp/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -32,11 +33,12 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Assemble problem libraries
         run: |
-          mkdir -p _site/tqc _site/snakify-cpp
+          mkdir -p _site/bfp _site/tqc _site/snakify-cpp
           cp -R portal/. _site/
           cp -R frontend/. _site/tqc/
           cp -R dist/. _site/snakify-cpp/
           cp frontend/api.js frontend/supabase-config.js _site/snakify-cpp/
+          cp dist/index.html dist/app.js dist/*.css dist/favicon.svg bfp/problems.js frontend/api.js frontend/supabase-config.js _site/bfp/
       - name: Upload complete judge site
         uses: actions/upload-pages-artifact@v4
         with:

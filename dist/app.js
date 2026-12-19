@@ -52,6 +52,7 @@ function saveSolvedCache() {
 }
 
 function cloudProblemId(problemId) {
+  if (problemId.startsWith("BFP")) return problemId;
   return `snakify-${problemId}`;
 }
 
@@ -210,7 +211,7 @@ function openProblem(problemId, updateHistory = true) {
   $("#sample-input").textContent = problem.sampleInput || "（空白）";
   $("#sample-output").textContent = problem.sampleOutput || "（空白）";
   renderPublicTests(problem);
-  setEditorValue("");
+  setEditorValue(problem.template || "");
   elements.resultPanel.hidden = true;
   elements.cloudSaveStatus.textContent = "";
   showOnly(elements.problemView);
@@ -417,8 +418,8 @@ function routeFromUrl() {
   const parameters = new URLSearchParams(location.search);
   const problemId = parameters.get("problem");
   const unitId = Number(parameters.get("unit"));
-  if (problemId) openProblem(problemId, false);
-  else if (unitId >= 1 && unitId <= 11) openUnit(unitId, false);
+  if (COURSE_PROBLEMS.some((p) => p.id === problemId)) openProblem(problemId, false);
+  else if (COURSE_UNITS.some((unit) => unit.id === unitId)) openUnit(unitId, false);
   else openUnits(false);
 }
 
@@ -426,6 +427,13 @@ elements.unitBackButton.addEventListener("click", () => openUnits());
 elements.problemBackButton.addEventListener("click", () => openUnit(currentUnit));
 elements.submitButton.addEventListener("click", submitCode);
 window.addEventListener("popstate", routeFromUrl);
+
+if (window.COURSE_INFO) {
+  document.title = COURSE_INFO.name + "｜Butterfly Judger";
+  $("#course-name").textContent = COURSE_INFO.name;
+  $("#source-link").textContent = COURSE_INFO.linkLabel;
+  $(".source-note").textContent = COURSE_INFO.note;
+}
 
 initializeEditor();
 refreshAccountState();

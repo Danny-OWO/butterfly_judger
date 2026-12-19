@@ -27,7 +27,7 @@ main { width: min(1080px, 90vw); margin: 0 auto; padding: clamp(3rem, 8vw, 6.5re
 .eyebrow { margin: 0 0 .65rem; color: var(--violet); font-size: .74rem; font-weight: 850; letter-spacing: .16em; }
 .heading h1 { margin: 0; font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1; letter-spacing: -.055em; }
 .heading > p:last-child { margin: 1rem 0 0; color: var(--muted); line-height: 1.7; }
-.catalog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.catalog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .catalog-card { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.1rem; min-height: 270px; padding: 1.5rem; overflow: hidden; color: inherit; border: 1px solid var(--line); border-radius: 1.2rem; background: linear-gradient(145deg, #111116, #09090b); text-decoration: none; transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
 .catalog-card:hover, .catalog-card:focus-visible { transform: translateY(-3px); border-color: #7255ad; box-shadow: 0 18px 48px rgba(0, 0, 0, .55); outline: none; }
 .catalog-number { color: #c4b5fd; font: 800 .8rem/1 ui-monospace, monospace; }
@@ -37,4 +37,5 @@ main { width: min(1080px, 90vw); margin: 0 auto; padding: clamp(3rem, 8vw, 6.5re
 .description { max-width: 360px; margin-top: .7rem; color: var(--muted); line-height: 1.65; }
 .enter { margin-top: auto; padding-top: 2rem; color: var(--violet); font-weight: 800; }
 .code-mark { position: absolute; right: -.25rem; bottom: -.55rem; color: rgba(167, 139, 250, .07); font: 950 clamp(5rem, 12vw, 8rem)/1 ui-monospace, monospace; letter-spacing: -.08em; }
-@media (max-width: 720px) { .catalog-grid { grid-template-columns: 1fr; } .catalog-card { min-height: 245px; } .status { display: none; } .topbar-actions { gap: .65rem; } .community-link { font-size: .8rem; } }
+@media (max-width: 1040px) { .catalog-grid { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .catalog-card { min-height: 245px; } .status { display: none; } .topbar-actions { gap: .65rem; } .community-link { font-size: .8rem; } }

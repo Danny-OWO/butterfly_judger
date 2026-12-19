@@ -5,19 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#000000">
     <meta name="color-scheme" content="dark">
-    <meta name="description" content="Butterfly Judger — Snakify C++ 題庫">
+    <meta name="description" content="Butterfly Judger — C++ 題庫">
     <title>Butterfly Judger</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/lib/codemirror.min.css">
-    <link rel="stylesheet" href="style.css?v=20261211-1">
+    <link rel="stylesheet" href="style.css?v=20261219-1">
     <link rel="stylesheet" href="library-link.css">
     <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/lib/codemirror.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.21/mode/clike/clike.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2" defer></script>
     <script src="supabase-config.js" defer></script>
     <script src="api.js?v=20261003-2" defer></script>
-    <script src="problems.js?v=20261211-1" defer></script>
-    <script src="app.js?v=20261211-1" defer></script>
+    <script src="problems.js?v=20261219-1" defer></script>
+    <script src="app.js?v=20261219-1" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -38,14 +38,14 @@
       <section id="unit-list-view" class="directory-view" aria-labelledby="unit-list-title">
         <a class="text-button back-link" href="../">← 回到題庫</a>
         <div class="directory-heading">
-          <p class="eyebrow">SNAKIFY C++</p>
+          <p id="course-name" class="eyebrow">SNAKIFY C++</p>
           <h1 id="unit-list-title">選擇單元</h1>
         </div>
         <div id="unit-list" class="unit-grid" aria-live="polite"></div>
       </section>
 
       <section id="problem-list-view" class="directory-view" aria-labelledby="problem-list-title" hidden>
-        <button id="unit-back-button" class="text-button" type="button">← 回到 Snakify 單元</button>
+        <button id="unit-back-button" class="text-button" type="button">← 回到單元列表</button>
         <div class="section-heading">
           <h1 id="problem-list-title">題目列表</h1>
           <span id="problem-count" class="count-badge">載入中</span>
