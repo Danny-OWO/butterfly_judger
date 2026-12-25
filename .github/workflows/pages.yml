@@ -7,6 +7,7 @@ on:
       - "portal/**"
       - "frontend/**"
       - "dist/**"
+      - "tools/prepare_cpp_wasm.sh"
       - "bfp/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -31,6 +32,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Prepare browser compiler
+        run: bash tools/prepare_cpp_wasm.sh
       - name: Assemble problem libraries
         run: |
           mkdir -p _site/bfp _site/tqc _site/snakify-cpp
@@ -39,6 +42,7 @@ jobs:
           cp -R dist/. _site/snakify-cpp/
           cp frontend/api.js frontend/supabase-config.js _site/snakify-cpp/
           cp dist/index.html dist/app.js dist/*.css dist/favicon.svg bfp/problems.js frontend/api.js frontend/supabase-config.js _site/bfp/
+          cp -R dist/wasm _site/bfp/
       - name: Upload complete judge site
         uses: actions/upload-pages-artifact@v4
         with:

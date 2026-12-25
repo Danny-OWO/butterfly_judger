@@ -2,7 +2,19 @@
 
 ## C++ 判題
 
-`dist/` 的 C++ 題庫使用 Judge0 的批次 API：每批最多 20 筆，多批同時提交，再統一查詢尚未完成的項目，減少逐筆提交、排隊及輪詢造成的累積等待。主要使用 Extra CE 的 Clang C++17，服務失敗或排隊過久時會自動切換至 CE 的 GCC C++17。結果依原測資順序判定，遇到第一個失敗便停止查詢並顯示結果；已送出的其他測資仍可能在遠端執行。每筆測資仍各自編譯，實際速度取決於遠端服務的負載。
+Snakify C++ 和 Butterfly Flying Practice 優先在學生的瀏覽器中使用 [wasm-clang](https://github.com/binji/wasm-clang/tree/648c4a89997a351eef75cdaec3ef5b89d4937dec) 執行 C++17。首次提交時下載約 19 MB 的壓縮資源。每次提交在 Web Worker 中編譯一次，每筆測資使用全新的 WebAssembly 實例。程式記憶體上限 128 MiB，每筆測資限時 2 秒、標準輸出和錯誤輸出合計上限 1 MiB。實際速度受學生裝置影響。瀏覽器端結果可被修改，適合練習用途。
+
+若瀏覽器缺少必要功能、編譯器載入失敗、編譯超過 60 秒或遇到無法支援的標頭檔、連結或系統呼叫，網站會把程式與輸入送至 Judge0 Extra CE，再視需要改用 Judge0 CE。遠端每批最多 20 筆測資。一般語法錯誤、答案錯誤、執行錯誤和執行逾時會直接顯示本機判定。WASM 採用 32 位元架構，部分 GNU 擴充、資料型別大小和原生 Linux 環境有差異。原有的雲端紀錄流程維持不變。
+
+GitHub Pages 部署時會下載指定版本、核對 SHA-256 並壓縮工具鏈。授權見 `dist/wasm/LICENSE`、`dist/wasm/LICENSE.llvm`。本機預覽前請先執行下列第一行。其餘指令用於 Chromium 整合測試，需設定 CHROME 為瀏覽器執行檔路徑。
+
+```bash
+bash tools/prepare_cpp_wasm.sh
+npm install --prefix /tmp/wasm-test playwright-core@1.61.1
+NODE_PATH=/tmp/wasm-test/node_modules CHROME=/usr/bin/chromium node tools/test_cpp_wasm.cjs
+```
+
+`tests/cpp_catalog.cpp` 依題庫順序選擇參考解法，一次編譯後逐筆執行兩個題庫的測資。測試使用網站的輸出比較規則，模擬 Judge0 備援，不會把參考解法送至遠端。調整題目順序時也要更新測試。參考解法不會打包進 Pages。
 
 修改判題流程後可執行：
 

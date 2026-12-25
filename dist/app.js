@@ -325,8 +325,53 @@ async function executeWithService(code, tests, comparison, service) {
   throw new Error(`${service.name} 排隊過久`);
 }
 
+function executeLocal(code, tests, comparison) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker("wasm/worker.js?v=1");
+    const results = [];
+    let timer;
+    function finish(error) {
+      clearTimeout(timer);
+      worker.terminate();
+      if (error) reject(error);
+      else resolve(results);
+    }
+    function next() {
+      timer = setTimeout(() => {
+        results.push({status: {id: 5}});
+        finish();
+      }, 2000);
+      worker.postMessage({input: tests[results.length].input});
+    }
+    worker.onerror = event => finish(new Error(event.message || "無法啟動 WASM"));
+    worker.onmessage = ({data}) => {
+      clearTimeout(timer);
+      if (data.failure) return finish(new Error(data.failure));
+      if (data.ready) {
+        elements.submitButton.textContent = "本機執行中…";
+      } else {
+        const test = tests[results.length];
+        results.push(data.result);
+        if (results.length === tests.length || verdict(data.result, test.output, comparison).status !== "AC") return finish();
+      }
+      next();
+    };
+    timer = setTimeout(() => finish(new Error("WASM 編譯逾時")), 60000);
+    worker.postMessage({code});
+  });
+}
+
 async function executeBatch(code, tests, comparison) {
   const failures = [];
+  if (typeof Worker === "function" && typeof WebAssembly === "object" && typeof DecompressionStream === "function") {
+    elements.submitButton.textContent = "本機編譯中…";
+    try {
+      return await executeLocal(code, tests, comparison);
+    } catch (error) {
+      failures.push(`WASM：${error.message}`);
+    }
+  }
+  elements.submitButton.textContent = "Judge0 判題中…";
   for (const service of JUDGE_SERVICES) {
     try {
       return await executeWithService(code, tests, comparison, service);
