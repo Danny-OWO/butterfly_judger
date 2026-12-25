@@ -73,7 +73,8 @@ for _name in _payload["expectedFiles"]:
   }
   let status = execution.status;
   if (status === "OK") {
-    const outputMatches = execution.stdout === (test.expected_output || "");
+    const outputMatches = execution.stdout === (test.expected_output || "") ||
+      (test.allow_extra_final_newline === true && execution.stdout === test.expected_output + "\n");
     status = outputMatches && fileFailures.length === 0 ? "AC" : "WA";
   }
   return {

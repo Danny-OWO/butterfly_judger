@@ -1729,7 +1729,7 @@
     "title": "追加姓名資料",
     "description": "請撰寫一程式，要求使用者輸入五個人的名字並加入到data.txt的尾端。之後再顯示此檔案的內容。",
     "input": "五行，每行是一個姓名。",
-    "output": "先輸出 Append completed!，下一行輸出 Content of \"data.txt\":，再逐行顯示完整檔案。",
+    "output": "先輸出 Append completed!，下一行輸出 Content of \"data.txt\":，再逐行顯示完整檔案。data.txt 的最後一筆姓名也要換行。螢幕輸出允許在檔案內容後多一個換行。",
     "sample_input": "Mia\nNoah\nOlivia\nPeter\nRuby",
     "sample_output": "Append completed!\nContent of \"data.txt\":\nAda\nBen\nMia\nNoah\nOlivia\nPeter\nRuby",
     "time_limit": 2,
@@ -1737,6 +1737,7 @@
     "tests": [
       {
         "name": "追加五筆姓名",
+        "allow_extra_final_newline": true,
         "input": "Mia\nNoah\nOlivia\nPeter\nRuby\n",
         "expected_output": "Append completed!\nContent of \"data.txt\":\nAda\nBen\nMia\nNoah\nOlivia\nPeter\nRuby\n",
         "files": {
