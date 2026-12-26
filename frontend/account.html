@@ -7,11 +7,11 @@
     <meta name="color-scheme" content="dark">
     <meta name="description" content="Butterfly Judger 學生帳號登入與註冊">
     <title>學生帳號｜Butterfly Judger</title>
-    <link rel="stylesheet" href="style.css?v=20261226-1">
+    <link rel="stylesheet" href="style.css?v=20261226-2">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2" defer></script>
     <script src="supabase-config.js" defer></script>
     <script src="api.js?v=20261226-1" defer></script>
-    <script src="account.js?v=20261226-1" defer></script>
+    <script src="account.js?v=20261226-2" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -55,7 +55,11 @@
             <h3>解題進度</h3>
             <span id="progress-summary" class="count-badge">載入中</span>
           </div>
-          <ul id="progress-list" class="progress-list" aria-live="polite"></ul>
+          <div class="progress-legend">
+            <span class="solved">已通過</span><span class="attempted">嘗試未通過</span><span>未嘗試</span>
+            <span>點選題號查看紀錄</span>
+          </div>
+          <ul id="progress-list" class="progress-list"></ul>
         </div>
       </section>
 

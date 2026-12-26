@@ -38,29 +38,74 @@ function credentialsFrom(form) {
   };
 }
 
-function renderProgress(progress) {
-  const solved = progress.filter((item) => item.solved).length;
-  accountElements.progressSummary.textContent = `${solved} / ${progress.length} 題完成`;
-  if (!progress.length) {
-    const empty = document.createElement("li");
-    empty.className = "progress-empty";
-    empty.textContent = "還沒有提交紀錄。去挑一題，讓蝴蝶開始飛。";
-    accountElements.progressList.replaceChildren(empty);
-    return;
+function courseName(id) {
+  if (id.startsWith("snakify-")) return "Snakify C++";
+  if (id.startsWith("BFP")) return "Butterfly Flying Practice";
+  return /^\d+$/.test(id) ? "TQC Python" : "其他";
+}
+
+async function loadCatalog() {
+  try {
+    const response = await fetch("progress-catalog.json");
+    if (response.ok) return await response.json();
+  } catch {
+    // Older deployments can still display the student's submitted problems.
   }
-  const rows = progress.map((item) => {
-    const row = document.createElement("li");
-    row.className = `progress-row ${item.solved ? "solved" : "attempted"}`;
-    const problem = document.createElement("strong");
-    problem.textContent = item.problem_id;
-    const result = document.createElement("span");
-    result.textContent = item.solved
-      ? `已完成 · ${item.attempts} 次嘗試`
-      : `最佳 ${item.best_passed}/${item.total} · ${item.attempts} 次嘗試`;
-    row.append(problem, result);
-    return row;
-  });
-  accountElements.progressList.replaceChildren(...rows);
+  return [];
+}
+
+function renderProgress(progress, catalog) {
+  const records = new Map(progress.map(item => [item.problem_id, item]));
+  const groups = new Map();
+  const ids = new Set([...catalog, ...records.keys()]);
+  for (const id of ids) {
+    const course = courseName(id);
+    if (!groups.has(course)) groups.set(course, []);
+    groups.get(course).push(id);
+  }
+  const solved = progress.filter(item => item.solved).length;
+  accountElements.progressSummary.textContent = catalog.length
+    ? `${solved} / ${ids.size} 題完成`
+    : `已通過 ${solved} 題（僅列提交紀錄）`;
+  const sections = [];
+  for (const [course, problems] of groups) {
+    const section = document.createElement("li");
+    const heading = document.createElement("h4");
+    const count = problems.filter(id => records.get(id)?.solved).length;
+    heading.textContent = `${course}（${count} / ${problems.length}）`;
+    const grid = document.createElement("div");
+    grid.className = "progress-grid";
+    const detail = document.createElement("div");
+    detail.className = "progress-detail";
+    detail.setAttribute("role", "status");
+    detail.hidden = true;
+    for (const id of problems) {
+      const item = records.get(id);
+      const label = id.replace(/^snakify-/, "");
+      const result = !item ? "未嘗試" : item.solved
+        ? `已通過 · ${item.attempts} 次嘗試`
+        : `未通過 · 最佳 ${item.best_passed}/${item.total} · ${item.attempts} 次嘗試`;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = !item ? "untried" : item.solved ? "solved" : "attempted";
+      button.textContent = label;
+      button.title = result;
+      button.setAttribute("aria-label", `${label} ${result}`);
+      button.addEventListener("click", () => {
+        const selected = grid.querySelector('[aria-pressed="true"]');
+        selected?.removeAttribute("aria-pressed");
+        detail.hidden = selected === button;
+        if (!detail.hidden) {
+          button.setAttribute("aria-pressed", "true");
+          detail.textContent = `${label}　${result}`;
+        }
+      });
+      grid.append(button);
+    }
+    section.append(heading, grid, detail);
+    sections.push(section);
+  }
+  accountElements.progressList.replaceChildren(...sections);
 }
 
 const board = document.querySelector("#leaderboard");
@@ -117,8 +162,7 @@ function renderRanking() {
     row.append(heading);
     const groups = new Map();
     for (const id of problems) {
-      const course = id.startsWith("snakify-") ? "Snakify C++" :
-        id.startsWith("BFP") ? "Butterfly Flying Practice" : /^\d+$/.test(id) ? "TQC Python" : "其他";
+      const course = courseName(id);
       if (!groups.has(course)) groups.set(course, []);
       groups.get(course).push(id.replace(/^snakify-/, ""));
     }
@@ -182,8 +226,8 @@ async function showSignedIn(student) {
   accountElements.forms.hidden = true;
   accountElements.sessionPanel.hidden = false;
   try {
-    const progress = await window.ButterflyAccount.progress();
-    if (accountId === student.id) renderProgress(progress);
+    const [progress, catalog] = await Promise.all([window.ButterflyAccount.progress(), loadCatalog()]);
+    if (accountId === student.id) renderProgress(progress, catalog);
   } catch (error) {
     accountElements.progressSummary.textContent = "讀取失敗";
     showAccountMessage(error.message);
