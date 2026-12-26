@@ -63,12 +63,127 @@ function renderProgress(progress) {
   accountElements.progressList.replaceChildren(...rows);
 }
 
+const board = document.querySelector("#leaderboard");
+const search = document.querySelector("#ranking-search");
+const refresh = document.querySelector("#ranking-refresh");
+const statusLine = document.querySelector("#ranking-status");
+const list = document.querySelector("#ranking-list");
+let ranking = [];
+let generation = 0;
+let accountId = null;
+
+function clearRanking() {
+  generation++;
+  ranking = [];
+  list.replaceChildren();
+  statusLine.textContent = "";
+  search.value = "";
+  search.disabled = true;
+  refresh.disabled = false;
+}
+
+function hideRanking() {
+  clearRanking();
+  board.open = false;
+  board.hidden = true;
+}
+
+async function checkAdmin() {
+  hideRanking();
+  const request = generation;
+  try {
+    const allowed = await window.ButterflyAccount.isLeaderboardAdmin();
+    if (request === generation && allowed === true) board.hidden = false;
+  } catch (error) {
+    // An unavailable admin RPC must not block personal progress.
+    console.warn("無法確認排行榜權限", error.code);
+  }
+}
+
+function renderRanking() {
+  const query = search.value.trim().toLowerCase();
+  const rows = [];
+  let rank = 0;
+  ranking.forEach(({ username, problems }, index) => {
+    if (!index || problems.length !== ranking[index - 1].problems.length) rank = index + 1;
+    if (!username.toLowerCase().includes(query)) return;
+    const row = document.createElement("details");
+    const heading = document.createElement("summary");
+    const name = document.createElement("strong");
+    const count = document.createElement("span");
+    name.textContent = `#${rank}　${username}`;
+    count.textContent = `${problems.length} 題`;
+    heading.append(name, count);
+    row.append(heading);
+    const groups = new Map();
+    for (const id of problems) {
+      const course = id.startsWith("snakify-") ? "Snakify C++" :
+        id.startsWith("BFP") ? "Butterfly Flying Practice" : /^\d+$/.test(id) ? "TQC Python" : "其他";
+      if (!groups.has(course)) groups.set(course, []);
+      groups.get(course).push(id.replace(/^snakify-/, ""));
+    }
+    for (const [course, ids] of groups) {
+      const line = document.createElement("p");
+      line.textContent = `${course}（${ids.length} 題）　${ids.join("、")}`;
+      row.append(line);
+    }
+    if (!problems.length) row.append("尚未通過任何題目");
+    rows.push(row);
+  });
+  list.replaceChildren(...rows);
+  statusLine.textContent = rows.length
+    ? `顯示 ${rows.length} / ${ranking.length} 人 · 展開查看已通過的題號，同題只計一次`
+    : query ? "找不到符合的帳號" : "目前沒有使用者";
+}
+
+async function loadRanking() {
+  const request = ++generation;
+  ranking = [];
+  list.replaceChildren();
+  refresh.disabled = search.disabled = true;
+  statusLine.textContent = "正在讀取排行榜…";
+  try {
+    const data = await window.ButterflyAccount.leaderboard();
+    if (request !== generation) return;
+    ranking = data;
+    search.disabled = false;
+    renderRanking();
+  } catch (error) {
+    if (request !== generation) return;
+    if (error.code === "42501") hideRanking();
+    else statusLine.textContent = "讀取失敗，請重新整理排行榜。";
+  } finally {
+    if (request === generation) refresh.disabled = false;
+  }
+}
+
+board.addEventListener("toggle", () => {
+  if (board.open && !board.hidden) loadRanking();
+  else if (!board.hidden) clearRanking();
+});
+refresh.addEventListener("click", loadRanking);
+search.addEventListener("input", renderRanking);
+window.ButterflyAccount.onSessionChange((id) => {
+  if (accountId && id !== accountId) {
+    showSignedOut();
+    accountElements.progressList.replaceChildren();
+    accountElements.sessionUsername.textContent = "";
+  }
+});
+window.addEventListener("pagehide", hideRanking);
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) window.location.reload();
+});
+
 async function showSignedIn(student) {
+  accountId = student.id;
+  checkAdmin();
   accountElements.sessionUsername.textContent = student.username;
   accountElements.forms.hidden = true;
   accountElements.sessionPanel.hidden = false;
   try {
-    renderProgress(await window.ButterflyAccount.progress());
+    const progress = await window.ButterflyAccount.progress();
+    if (accountId === student.id) renderProgress(progress);
   } catch (error) {
     accountElements.progressSummary.textContent = "讀取失敗";
     showAccountMessage(error.message);
@@ -76,6 +191,8 @@ async function showSignedIn(student) {
 }
 
 function showSignedOut() {
+  accountId = null;
+  hideRanking();
   accountElements.sessionPanel.hidden = true;
   accountElements.forms.hidden = false;
   setFormsDisabled(false);

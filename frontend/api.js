@@ -194,7 +194,18 @@
     if (error) throw new Error(readableError(error));
   }
 
+  async function adminQuery(name) {
+    const { data, error } = await requireClient().rpc(name);
+    if (error) throw error;
+    return data;
+  }
+
   window.ButterflyAccount = Object.freeze({
+    isLeaderboardAdmin: () => adminQuery("is_leaderboard_admin"),
+    leaderboard: () => adminQuery("admin_leaderboard"),
+    onSessionChange: (callback) => client?.auth.onAuthStateChange(
+      (_, session) => callback(session?.user.id ?? null)
+    ),
     communityPosts,
     configured,
     createCommunityPost,

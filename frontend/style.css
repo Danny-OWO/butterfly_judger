@@ -300,3 +300,15 @@ footer { padding: 2rem 5vw; color: var(--muted); text-align: center; font-size: 
   .composer-heading, .post-header { align-items: flex-start; flex-direction: column; }
   .post-metadata { justify-content: start; }
 }
+
+.auth-grid[hidden], #leaderboard[hidden] { display: none; }
+#leaderboard summary { cursor: pointer; padding: 0.8rem 0; overflow-wrap: anywhere; }
+#leaderboard > summary { font-size: 1.1rem; font-weight: 750; }
+#leaderboard .count-badge { margin-left: 0.5rem; }
+.ranking-tools { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.ranking-tools input { flex: 1 1 10rem; min-width: 0; padding: 0.7rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 0.6rem; }
+#ranking-status, #ranking-list p { font-size: 0.88rem; color: var(--muted); overflow-wrap: anywhere; }
+#ranking-list details { padding: 0 0.8rem; border-top: 1px solid var(--line); }
+#ranking-list details[open] { background: var(--violet-soft); padding-bottom: 0.8rem; }
+#ranking-list summary span { float: right; color: var(--green); font-weight: 700; }
+#ranking-list p { margin: 0.4rem 0; color: var(--ink); }

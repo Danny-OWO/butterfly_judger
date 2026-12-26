@@ -45,3 +45,22 @@ are the security boundary: submission history remains private to its student;
 community posts are publicly readable, but only authenticated students can
 publish and they can delete only their own posts. A database trigger derives the
 displayed username from Supabase Auth so clients cannot impersonate classmates.
+
+## 管理員解題排行榜
+
+1. 先執行原有的 `schema.sql`，再到 Supabase SQL Editor 執行 `leaderboard.sql`。既有網站只需執行後者。
+2. 在 Authentication → Users 核對管理員本人的登入帳號與 UUID。請勿依顯示名稱、註冊順序或自稱 admin 的帳號授權。
+3. 將下方 UUID 換成已確認的值，在 SQL Editor 執行新增指令。每位管理員各執行一次。
+
+```sql
+insert into private.leaderboard_admins (user_id)
+values ('管理員的 UUID') on conflict do nothing;
+```
+
+重新整理網站的「帳號」頁，展開「解題排行榜」。只計入雲端 AC，按完整題號去重，包含零題帳號。登入名稱取自內部登入信箱的帳號部分。判題由瀏覽器回報，僅供練習追蹤。
+
+撤銷權限時執行以下指令。下一次查詢即會拒絕存取，已傳送的資料無法收回。
+
+```sql
+delete from private.leaderboard_admins where user_id = '管理員的 UUID';
+```
